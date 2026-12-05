@@ -10,9 +10,6 @@ const field =
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
   const setCourses = useCoursesStore((state) => state.setCourses);
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollInStore = useEnrollmentsStore((state) => state.enroll);
   const unenrollInStore = useEnrollmentsStore((state) => state.unenroll);
   const { currentUser } = useAccountContext();
@@ -20,47 +17,49 @@ export default function Dashboard() {
   const [course, setCourse] = useState<Course>(emptyCourse);
   const [showAllCourses, setShowAllCourses] = useState(false);
   const canEdit = currentUser?.role !== "STUDENT";
+
+  const reload = async () => {
+    try {
+      setCourses(await client.fetchAllCourses());
+      setMyCourses(currentUser ? await client.findMyCourses() : []);
+    } catch {
+      setMyCourses([]);
+    }
+  };
   useEffect(() => {
-    const load = async () => {
-      try {
-        setCourses(await client.fetchAllCourses());
-        setMyCourses(currentUser ? await client.findMyCourses() : []);
-      } catch {
-        setMyCourses([]);
-      }
-    };
-    load();
-  }, [currentUser, setCourses]);
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser]);
+
   const isMine = (courseId: string) => myCourses.some((c) => c._id === courseId);
   const visibleCourses = currentUser && !showAllCourses ? myCourses : courses;
+
   const onAddCourse = async () => {
     const newCourse = await client.createCourse(course);
-    addCourse(newCourse);
-    setMyCourses([...myCourses, newCourse]);
     if (currentUser) enrollInStore(currentUser._id, newCourse._id);
+    await reload();
   };
   const onUpdateCourse = async () => {
-    const saved = await client.updateCourse(course);
-    updateCourse(saved);
-    setMyCourses(myCourses.map((c) => (c._id === saved._id ? saved : c)));
+    await client.updateCourse(course);
+    await reload();
   };
   const onDeleteCourse = async (courseId: string) => {
     await client.deleteCourse(courseId);
-    deleteCourse(courseId);
-    setMyCourses(myCourses.filter((c) => c._id !== courseId));
+    await reload();
   };
   const onEnroll = async (c: Course) => {
     if (!currentUser) return;
     await client.enrollIntoCourse(c._id);
-    setMyCourses([...myCourses, c]);
     enrollInStore(currentUser._id, c._id);
+    await reload();
   };
   const onUnenroll = async (c: Course) => {
     if (!currentUser) return;
     await client.unenrollFromCourse(c._id);
-    setMyCourses(myCourses.filter((m) => m._id !== c._id));
     unenrollInStore(currentUser._id, c._id);
+    await reload();
   };
+
   return (
     <div id="wd-dashboard">
       <div className="flex items-center justify-between">
@@ -102,14 +101,14 @@ export default function Dashboard() {
           </h5>
           <input
             className={`mt-2 ${field}`}
-            value={course.name}
+            value={course.name ?? ""}
             onChange={(e) => setCourse({ ...course, name: e.target.value })}
             id="wd-course-name"
             placeholder="Course name"
           />
           <input
             className={field}
-            value={course.number}
+            value={course.number ?? ""}
             onChange={(e) => setCourse({ ...course, number: e.target.value })}
             id="wd-course-number"
             placeholder="Course number"
@@ -117,14 +116,14 @@ export default function Dashboard() {
           <input
             type="date"
             className={field}
-            value={course.startDate}
+            value={course.startDate ?? ""}
             onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
             id="wd-course-start-date"
           />
           <textarea
             className={`mb-3 ${field}`}
             rows={3}
-            value={course.description}
+            value={course.description ?? ""}
             onChange={(e) => setCourse({ ...course, description: e.target.value })}
             id="wd-course-description"
           />

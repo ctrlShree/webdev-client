@@ -33,7 +33,7 @@ export default function CourseCard({
         className="wd-dashboard-course-link block text-neutral-900 no-underline"
       >
         <Image
-          src={course.image}
+          src={course.image || "/images/reactjs.jpg"}
           width={300}
           height={160}
           alt={course.name}
