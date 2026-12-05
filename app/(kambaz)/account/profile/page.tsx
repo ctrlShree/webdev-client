@@ -36,42 +36,43 @@ export default function Profile() {
       <h1 className="mb-3 text-2xl font-semibold">Profile</h1>
       <input
         id="wd-username"
-        value={profile.username}
+        value={profile.username ?? ""}
         onChange={(e) => setProfile({ ...profile, username: e.target.value })}
         placeholder="username"
         className={`wd-username ${field}`}
       />
       <input
         id="wd-password"
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })}
-        placeholder="password"
+        placeholder="new password (leave blank to keep)"
         type="password"
         className={`wd-password ${field}`}
       />
       <input
-        value={profile.firstName}
+        value={profile.firstName ?? ""}
         onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
         placeholder="First Name"
         id="wd-firstname"
         className={field}
       />
       <input
-        value={profile.lastName}
+        value={profile.lastName ?? ""}
         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
         placeholder="Last Name"
         id="wd-lastname"
         className={field}
       />
       <input
-        value={profile.email}
+        value={profile.email ?? ""}
         onChange={(e) => setProfile({ ...profile, email: e.target.value })}
         type="email"
+        placeholder="Email"
         id="wd-email"
         className={field}
       />
       <select
-        value={profile.role}
+        value={profile.role ?? "USER"}
         onChange={(e) => setProfile({ ...profile, role: e.target.value })}
         id="wd-role"
         className={field}

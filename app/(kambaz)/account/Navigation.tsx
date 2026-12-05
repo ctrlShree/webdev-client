@@ -4,14 +4,22 @@ import { usePathname } from "next/navigation";
 import "../kambaz.css";
 import { useAccountContext } from "./AccountContext";
 
-const LABELS = { signin: "Signin", signup: "Signup", profile: "Profile" } as const;
+const LABELS = {
+    signin: "Signin",
+    signup: "Signup",
+    profile: "Profile",
+    users: "Users",
+} as const;
+type LinkKey = keyof typeof LABELS;
 
 export default function AccountNavigation() {
     const pathname = usePathname() ?? "";
     const { currentUser } = useAccountContext();
-    const links = currentUser
-        ? (["profile"] as const)
-        : (["signin", "signup"] as const);
+    const links: LinkKey[] = currentUser
+        ? currentUser.role === "ADMIN"
+            ? ["profile", "users"]
+            : ["profile"]
+        : ["signin", "signup"];
 
     const itemClass = (href: string) =>
         pathname === href
